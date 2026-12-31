@@ -44,6 +44,9 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "password_changed_at_utc")
+    private Instant passwordChangedAtUtc;
+
     @NotNull
     @Column(name = "opening_credit_card_outstanding_amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal openingCreditCardOutstandingAmount = BigDecimal.ZERO;
@@ -111,6 +114,14 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public Instant getPasswordChangedAtUtc() {
+        return passwordChangedAtUtc;
+    }
+
+    public void setPasswordChangedAtUtc(Instant passwordChangedAtUtc) {
+        this.passwordChangedAtUtc = passwordChangedAtUtc;
     }
 
     public BigDecimal getOpeningCreditCardOutstandingAmount() {
