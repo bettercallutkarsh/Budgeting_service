@@ -3,6 +3,7 @@ package com.budgetingapp.config;
 import com.budgetingapp.dto.response.MessageResponse;
 import com.budgetingapp.repository.UserRepository;
 import com.budgetingapp.security.AccountStatusFilter;
+import com.budgetingapp.security.PasswordChangedSessionInvalidationFilter;
 import com.budgetingapp.security.ClientIpResolver;
 import com.budgetingapp.security.DatabaseUserDetailsService;
 import com.budgetingapp.security.LoginRateLimiter;
@@ -116,7 +117,8 @@ public class SecurityConfig {
                                                    CsrfTokenRepository csrfTokenRepository,
                                                    CorsConfigurationSource corsConfigurationSource,
                                                    SecurityErrorWriter securityErrorWriter,
-                                                   UserRepository userRepository) throws Exception {
+                                                   UserRepository userRepository,
+                                                   PasswordChangedSessionInvalidationFilter passwordChangedSessionInvalidationFilter) throws Exception {
         AccountStatusFilter accountStatusFilter = new AccountStatusFilter(userRepository, securityErrorWriter);
         http
             .securityContext(securityContext -> securityContext.securityContextRepository(securityContextRepository))
@@ -126,7 +128,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource))
             .authorizeHttpRequests(authorize -> authorize
                     .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/csrf",
-                            "/api/v1/auth/logout", "/error")
+                            "/api/v1/auth/logout", "/api/v1/auth/password-reset/**", "/error")
                     .permitAll()
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                             "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml")
@@ -143,7 +145,8 @@ public class SecurityConfig {
                     .logoutUrl("/api/v1/auth/logout")
                     .deleteCookies("JSESSIONID")
                     .logoutSuccessHandler(logoutSuccessHandler(securityErrorWriter)))
-            .addFilterBefore(accountStatusFilter, AuthorizationFilter.class);
+            .addFilterBefore(accountStatusFilter, AuthorizationFilter.class)
+            .addFilterAfter(passwordChangedSessionInvalidationFilter, AuthorizationFilter.class);
         return http.build();
     }
 
